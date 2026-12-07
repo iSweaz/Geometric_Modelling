@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 
 [RequireComponent(typeof(MeshRenderer),typeof(MeshFilter))]
@@ -8,16 +9,16 @@ public class MB_Loader : MonoBehaviour
     private MeshFilter _meshFilter;
     private MeshRenderer _meshRenderer;
 
+    public Color color;
     [Delayed]
     public string fileName;
-    public Color color;
-    
+    MeshOff meshOff = null;
     void OnValidate()
     {
         _meshFilter = GetComponent<MeshFilter>();
         _meshRenderer = GetComponent<MeshRenderer>();
 
-        MeshOff meshOff = new MeshOff();
+        meshOff = new MeshOff();
         if(fileName =="")
             return;
         meshOff.LoadOffMesh(fileName, out _mesh);
@@ -27,5 +28,33 @@ public class MB_Loader : MonoBehaviour
         mat.SetFloat("_WorkflowMode", 0f);
         mat.SetFloat("_Smoothness", 0f);
         _meshRenderer.sharedMaterials = new Material[] { mat };
+    }
+
+    public void GenerateDamageMesh()
+    {
+        if(meshOff == null)
+            meshOff = new MeshOff();
+        if(fileName == "")
+            return; 
+        meshOff.GenerateDamageMesh(fileName);
+    }
+}
+
+[CustomEditor(typeof(MB_Loader))]
+public class MB_LoaderEditor : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        DrawDefaultInspector();
+
+        EditorGUILayout.BeginHorizontal();
+
+        if (GUILayout.Button("Generate damage mesh"))
+        {
+            MB_Loader loader = (MB_Loader)target;
+            loader.GenerateDamageMesh();
+        }
+
+        EditorGUILayout.EndHorizontal();
     }
 }

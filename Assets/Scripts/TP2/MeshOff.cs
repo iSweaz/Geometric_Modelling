@@ -107,9 +107,6 @@ public class MeshOff
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
 
-        string[] newTriangles = trianglesData, newVertices = verticesData;
-        damageMesh(ref newTriangles, ref newVertices);
-        WriteFile(fileName, newVertices, newTriangles);
     }
 
     string[] ReadFile(string fileName)
@@ -287,6 +284,9 @@ public class MeshOff
 
     void damageMesh(ref string[] triangles, ref string[] vertices, int n = 1500)
     {
+        if(triangles.Length < 0 || vertices.Length < 0)        
+            Debug.LogError("Error whilst loading the mesh; the list of triangles or vertices is empty");
+        
         n = Mathf.Clamp(n, 0, triangles.Length);
 
         List<string> remainingTriangles = new List<string>(triangles);
@@ -340,5 +340,12 @@ public class MeshOff
 
         vertices = newVertices.ToArray();
         triangles = newTriangles.ToArray();
+    }
+
+    public void GenerateDamageMesh(string fileName)
+    {
+        string[] newTriangles = trianglesData, newVertices = verticesData;
+        damageMesh(ref newTriangles, ref newVertices);
+        WriteFile(fileName, newVertices, newTriangles);
     }
 }
