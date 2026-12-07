@@ -28,21 +28,21 @@ public class MB_VariableEditor : MonoBehaviour
     protected Mesh Mesh;
 
 
-    void OnValidate()
-    {
-        switch (mesh)
-        {
-            case MeshType.SubDivPlane :
-                new MB_PlaneSubdiv(lignes,colonnes,width,height);
-                break;        
-            case MeshType.Cylinder : 
-                break;
-            case MeshType.Sphere : 
-                break;
-            case MeshType.Cone : 
-                break;
-        }
-    }
+    // void OnValidate()
+    // {
+    //     switch (mesh)
+    //     {
+    //         case MeshType.SubDivPlane :
+    //             new MB_PlaneSubdiv(lignes,colonnes,width,height);
+    //             break;        
+    //         case MeshType.Cylinder : 
+    //             break;
+    //         case MeshType.Sphere : 
+    //             break;
+    //         case MeshType.Cone : 
+    //             break;
+    //     }
+    // }
 
 
 }
