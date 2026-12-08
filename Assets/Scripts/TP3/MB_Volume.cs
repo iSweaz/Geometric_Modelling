@@ -18,6 +18,16 @@ public class MB_Volume : MonoBehaviour
     private MeshFilter _meshFilter;
     private Vector3[] _scatter_Point;
     private List<Cube> _cubes;
+    private List<VoxelSphere> _spheres;
+
+
+    struct VoxelSphere
+    {
+        public Vector3[] vertices;
+        public int[]     triangles;
+        public float     radius;
+        public Vector3  center;
+    }
 
     private void OnDrawGizmos()
     {
@@ -28,6 +38,7 @@ public class MB_Volume : MonoBehaviour
     void OnValidate()
     {
         _cubes = new List<Cube>();
+        _spheres = new List<VoxelSphere>();
 
         Vector3 min = -spaceDimension / 2f;
         Vector3 step = spaceDimension / subdiv;
