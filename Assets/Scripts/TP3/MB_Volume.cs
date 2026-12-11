@@ -4,15 +4,24 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine.Rendering.Universal.Internal;
 
+public enum OperatorMode
+{
+    None,
+    Union,
+    Intersect
+}
+
 [RequireComponent(typeof(MeshRenderer),typeof(MeshFilter))]
 [ExecuteInEditMode]
 public class MB_Volume : MonoBehaviour
 {
     [Header("Box parameters")]
-    [Delayed] public int   subdiv = 1 ; 
-    [Delayed] public float spaceDimension = 2f;
+    [Delayed] public int          subdiv = 1 ; 
+    [Delayed] public float        spaceDimension = 2f;
+              public OperatorMode OperatorMode;
     
-    [Header("Sphere")]
+    
+    [Header("New sphere")]
     public Material material;
     public Vector3  center;
     [Delayed] public float radius = .5f;
@@ -34,20 +43,36 @@ public class MB_Volume : MonoBehaviour
     { 
         RebuildMesh();
     }
-
+    
     void RebuildMesh()
     {
+
+        foreach (var sphere in spheres)
+            sphere.boxSize = spaceDimension;
+        if (spheres.Count > 0)
+        {            
+            if (OperatorMode == OperatorMode.Union || OperatorMode == OperatorMode.Intersect)
+            {
+                foreach (var sphere in spheres)
+                    sphere.ClearMesh();
+                foreach (var sphere in spheres)
+                    sphere.UpdateMesh(OperatorMode, spheres);
+            }
+            else
+            {
+                foreach (var sphere in spheres)
+                    sphere.UpdateMesh(OperatorMode, spheres);
+
+            }
+        }
+
         List<Vector3> vertices = new List<Vector3>();
         List<int> triangles = new List<int>();
 
         foreach (var sphere in spheres)
-        {
-            sphere.boxSize = spaceDimension;
-            sphere.UpdateMesh();
+        {          
             int offset = vertices.Count;
-
             vertices.AddRange(sphere.sphereVertices);
-
             foreach (int t in sphere.sphereTriangles)
                 triangles.Add(t + offset);
         }
@@ -77,7 +102,6 @@ public class MB_Volume : MonoBehaviour
        
         meshRenderer.sharedMaterial = material;    
     } 
-
 
     public void AddVoxelSphere()
     {

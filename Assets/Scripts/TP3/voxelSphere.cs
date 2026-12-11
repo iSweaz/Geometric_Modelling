@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public enum SphereCubeRelation
@@ -41,7 +43,6 @@ public class VoxelSphere : Cube
         this.radius = radius;
         this.center = center;
         this.boxSize = boxSize;
-        UpdateMesh();
     }
 
     void GenerateSphere()
@@ -62,6 +63,13 @@ public class VoxelSphere : Cube
         sphereVertices = vertices.ToArray();
         sphereTriangles = triangles.ToArray();
     } 
+
+    public void ClearMesh()
+    {
+        _cubes?.Clear();
+        sphereVertices = new Vector3[0];
+        sphereTriangles = new int[0];
+    }
 
     Vector3[] Create_Scatter_Point(float min, float step)
     {
@@ -141,8 +149,46 @@ public class VoxelSphere : Cube
         return SphereCubeRelation.Intersecting;
     }
 
+    SphereCubeRelation CheckUnion(List<VoxelSphere> spheres, Vector3 cubeCenter, float cubeSize)
+    {
+        bool anyIntersecting = false;
 
-    public void GenerateOctree(Octree node, int depth, int maxDepth)
+        foreach (var s in spheres)
+        {
+            var r = CheckSphereCube(s.center, s.radius, cubeCenter, cubeSize);
+
+            if (r == SphereCubeRelation.Inside)
+                return SphereCubeRelation.Inside;
+
+            if (r == SphereCubeRelation.Intersecting)
+                anyIntersecting = true;
+        }
+
+        return anyIntersecting ? SphereCubeRelation.Intersecting : SphereCubeRelation.Outside;
+    }
+
+
+    private SphereCubeRelation CheckInstersction(List<VoxelSphere> spheres, Vector3 cubeCenter, float cubeSize)
+    {
+
+        bool allInside = true;
+
+        foreach (var s in spheres)
+        {
+            var r = CheckSphereCube(s.center, s.radius, cubeCenter, cubeSize);
+
+            if (r == SphereCubeRelation.Outside)
+                return SphereCubeRelation.Outside;   
+
+            if (r == SphereCubeRelation.Intersecting)
+                allInside = false;
+        }
+
+        return allInside ? SphereCubeRelation.Inside : SphereCubeRelation.Intersecting;
+    }
+
+
+    public void GenerateOctree(Octree node, int depth, int maxDepth, OperatorMode mode, List<VoxelSphere> spheres)
     {
         float half = boxSize / 2f;
         float h = node.size / 2f;
@@ -151,8 +197,20 @@ public class VoxelSphere : Cube
             node.center.z - h >= half  || node.center.z + h <= -half)
             return;
 
-        SphereCubeRelation relation = CheckSphereCube(center, radius, node.center, node.size);
-
+        SphereCubeRelation relation;
+        switch (mode) 
+        {
+            case OperatorMode.Union :
+                relation = CheckUnion(spheres, node.center, node.size);
+                break;
+            case OperatorMode.Intersect :
+                relation = CheckInstersction(spheres, node.center, node.size);
+                break;
+            default : 
+                 relation = CheckSphereCube(center, radius, node.center, node.size);
+                 break;            
+        }
+        
         if (relation == SphereCubeRelation.Outside)
             return;
 
@@ -162,8 +220,7 @@ public class VoxelSphere : Cube
             node.Subdivide();
 
             foreach (var child in node.children)
-                GenerateOctree(child, depth + 1, maxDepth);
-            
+                GenerateOctree(child, depth + 1, maxDepth, mode, spheres);
 
             return;
         }
@@ -172,14 +229,16 @@ public class VoxelSphere : Cube
     }
 
 
-    public void UpdateMesh()
+
+    public void UpdateMesh(OperatorMode mode, List<VoxelSphere> spheres)
     {
+        Debug.Log($"{spheres.IndexOf(this)}: {spheres.Count} autres sphères, centre={center}, subdiv={spheresubdiv}");
         if (_cubes == null)
              _cubes = new List<Cube>();
         _cubes.Clear();
 
         Octree root = new Octree(Vector3.zero, boxSize);
-        GenerateOctree(root, 0, Mathf.Clamp(spheresubdiv, 0, 8));
+        GenerateOctree(root, 0, Mathf.Clamp(spheresubdiv, 0, 8),mode, spheres);
         GenerateSphere();
     }
 }
