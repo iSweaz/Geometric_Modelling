@@ -150,7 +150,7 @@ static protected Face GenerateFace(int subdiv, Vector3 normal, Vector3 axisU, Ve
         {
             for (int x = 0; x <= subdiv; x++)
             {
-                float u = ((float)x / subdiv - 0.5f) * size;   // de -size/2 à +size/2
+                float u = ((float)x / subdiv - 0.5f) * size;   
                 float v = ((float)y / subdiv - 0.5f) * size;
 
                 faceVertices.Add(center + normal * (size * 0.5f) + axisU * u + axisV * v);

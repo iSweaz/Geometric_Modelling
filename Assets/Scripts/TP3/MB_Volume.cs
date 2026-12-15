@@ -25,6 +25,7 @@
         public Material material;
         public Vector3  center;
         [Delayed] public float radius = .5f;
+        [Delayed] public float CubeSize = .5f;
         public List<VoxelSphere> spheres = new List<VoxelSphere>();
 
         private Mesh _mesh;
@@ -48,7 +49,7 @@
         {
             _cubes.Clear();                                              
             Octree root = new Octree(Vector3.zero, spaceDimension);      
-            GenerateOctree(root, 0, Math.Clamp(subdiv, 0, 8));
+            GenerateOctree(root, 0, Math.Clamp(subdiv, 0, 8), CubeSize);
 
             List<Vector3> vertices = new List<Vector3>();
             List<int> triangles = new List<int>();
@@ -95,7 +96,7 @@
             RebuildMesh();
         }
 
-        public void GenerateOctree(Octree node, int depth, int maxDepth)
+        public void GenerateOctree(Octree node, int depth, int maxDepth, float cubeSize = 1)
         {
             float half = spaceDimension / 2f;
             float h = node.size / 2f;
@@ -123,11 +124,11 @@
                 node.Subdivide();
 
                 foreach (var child in node.children)
-                    GenerateOctree(child, depth + 1, maxDepth);
+                    GenerateOctree(child, depth + 1, maxDepth, cubeSize);
                 return;
             }
 
-            _cubes.Add(new Cube(1, node.center, node.size));
+            _cubes.Add(new Cube(1, node.center, node.size * cubeSize));
         }
     }
 
