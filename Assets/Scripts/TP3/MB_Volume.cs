@@ -18,6 +18,7 @@
         [Delayed] public float        spaceDimension = 2f;
                 public OperatorMode OperatorMode;
         [Range(0, 8)] public int      subdiv = 4;  
+        [Delayed] public float CubeSize = .5f;
 
         
         
@@ -25,7 +26,6 @@
         public Material material;
         public Vector3  center;
         [Delayed] public float radius = .5f;
-        [Delayed] public float CubeSize = .5f;
         public List<VoxelSphere> spheres = new List<VoxelSphere>();
 
         private Mesh _mesh;
