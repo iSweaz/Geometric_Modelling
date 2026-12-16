@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Dynamic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 
 [System.Serializable]
@@ -9,8 +11,29 @@ public class Cube
     private List<Vector3> vertices;
     private List<int> triangles;
     private List<Face> faces;
-    int subdiv = 1;
+    private int subdiv = 1;
 
+    private Vector3 _center;
+    public Vector3 cubeCenter
+    {
+        get => _center;
+        set => _center = value;
+    }
+
+    private float _size;
+    public float cubeSize
+    {
+        get => _size;
+        set => _size = value;
+    }
+
+    private int _visibility;
+    public int cubeVisibility
+    {
+        get => _visibility;
+        set => _visibility = value;        
+    }
+    
     public List<Vector3> GetVertices()  => vertices;
     public List<int>     GetTriangles() => triangles;
 
@@ -34,13 +57,16 @@ public class Cube
         mesh = GenerateCube(ref vertices, ref triangles, ref faces, this.subdiv);
     }
 
-    public Cube(int subdiv, Vector3 center, float size)
+    public Cube(int subdiv, Vector3 center, float size, int visibility = 100)
     {
         this.subdiv = subdiv;
+        cubeCenter = center;
+        cubeSize = size;
+        cubeVisibility = visibility;
         faces = new List<Face>();
         vertices = new List<Vector3>();
         triangles = new List<int>();
-        mesh = GenerateCube(ref vertices, ref triangles, ref faces, subdiv, center, size);
+        mesh = GenerateCube(ref vertices, ref triangles, ref faces, subdiv, cubeCenter, cubeSize);
     }
 
     static Mesh GenerateCube(ref List<Vector3> vertices, ref List<int> triangles, ref List<Face> faces, int subdiv)

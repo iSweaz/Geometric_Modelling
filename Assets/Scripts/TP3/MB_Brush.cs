@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -6,7 +7,8 @@ using UnityEngine;
 [ExecuteInEditMode]
 public class MB_Brush : MonoBehaviour
 {
-    [Delayed] public float brushSize = 0.2f;
+    [Delayed] public float brushRadius = 0.2f;
+    [Delayed] public int   brushWeight = 15;
               public Color sphereColor = new Color(0,0.8f,0,0.4f);
               public Color wireSphereColor = new Color(0,0.8f,0);
               public MeshFilter[] targets;
@@ -17,9 +19,10 @@ public class MB_Brush : MonoBehaviour
     void OnEnable()  { SceneView.duringSceneGui += OnSceneGUI; }
     void OnDisable() { SceneView.duringSceneGui -= OnSceneGUI; }
 
-    bool RaycastMeshes(Ray ray, out RaycastHit best)
+    bool RaycastMeshes(Ray ray, out RaycastHit best, out MB_Volume volume)
     {
         best = default;
+        volume = null;
         float bestDist = float.MaxValue;
         bool found = false;
 
@@ -39,6 +42,7 @@ public class MB_Brush : MonoBehaviour
                 {
                     bestDist = hit.distance;
                     best = hit;
+                    volume = mf.GetComponent<MB_Volume>();
                     found = true;
                 }
             }
@@ -52,15 +56,17 @@ public class MB_Brush : MonoBehaviour
     {
         Event e = Event.current;
         Ray ray = HandleUtility.GUIPointToWorldRay(e.mousePosition);
+        bool hasHit = RaycastMeshes(ray, out RaycastHit hit, out MB_Volume volume);
 
-        bool hasHit = RaycastMeshes(ray, out RaycastHit hit);
-        
+        if (hasHit && volume == null)
+            hasHit = false;
+
         if (hasHit)
         {
             Handles.color = e.shift ? new Color(1f, 0.4f, 0f, 0.4f) : sphereColor;            
-            Handles.SphereHandleCap(0, hit.point, Quaternion.identity, brushSize * 2f, EventType.Repaint);
+            Handles.SphereHandleCap(0, hit.point, Quaternion.identity, brushRadius, EventType.Repaint);
             Handles.color = wireSphereColor;
-            Handles.DrawWireDisc(hit.point, hit.normal, brushSize);
+            Handles.DrawWireDisc(hit.point, hit.normal, brushRadius);
         }
 
         // Bloque la sélection d'objets pendant qu'on peint
@@ -72,12 +78,12 @@ public class MB_Brush : MonoBehaviour
             switch (e.type)
             {
                 case EventType.MouseDown:                    
-                    if (hasHit) Paint(erase: e.shift);
+                    if (hasHit) Paint(hit, e.shift, volume);
                     e.Use();
                     break;
 
                 case EventType.MouseDrag:
-                    if (hasHit) Paint(erase: e.shift);
+                    if (hasHit) Paint(hit, e.shift, volume);
                     e.Use();
                     break;
             }
@@ -87,14 +93,12 @@ public class MB_Brush : MonoBehaviour
         if (e.type == EventType.MouseMove)
             sceneView.Repaint();
     }
-
-    void Paint(bool erase)
-    {
+    
+    void Paint(RaycastHit hit, bool erase, MB_Volume volume)
+    {        
         if(erase)
-            Debug.Log("Remove"); 
+            volume.PaintVoxel(hit.point, brushRadius, -brushWeight); 
         else
-            Debug.Log("Add");  
-                   
-
+            volume.PaintVoxel(hit.point, brushRadius,  brushWeight);
     }
 }
